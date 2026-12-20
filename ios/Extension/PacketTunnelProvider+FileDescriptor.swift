@@ -2,8 +2,8 @@ import Foundation
 import Darwin
 
 extension PacketTunnelProvider {
-    // Based on the MIT-licensed WireGuard iOS implementation.
-    // This locates the utun socket created by NEPacketTunnelProvider.
+    // Locates the utun socket created by NEPacketTunnelProvider.
+    // The control structures are declared in PacketTunnelProvider+FileDescriptor.h.
     var tunnelFileDescriptor: Int32? {
         var ctlInfo = ctl_info()
         withUnsafeMutablePointer(to: &ctlInfo.ctl_name) {
@@ -11,7 +11,6 @@ extension PacketTunnelProvider {
                 _ = strcpy($0, "com.apple.net.utun_control")
             }
         }
-
         for fd in Int32(0)...Int32(1024) {
             var address = sockaddr_ctl()
             var result: Int32 = -1
@@ -34,20 +33,4 @@ extension PacketTunnelProvider {
         }
         return nil
     }
-}
-
-private let CTLIOCGINFO: UInt32 = 0xc0644e03
-
-private struct ctl_info {
-    var ctl_id: UInt32 = 0
-    var ctl_name = (0..<96).map { _ in CChar(0) }
-}
-
-private struct sockaddr_ctl {
-    var sc_len: UInt8 = 0
-    var sc_family: UInt8 = 0
-    var ss_sysaddr: UInt16 = 0
-    var sc_id: UInt32 = 0
-    var sc_unit: UInt32 = 0
-    var sc_reserved = (0..<5).map { _ in UInt32(0) }
 }

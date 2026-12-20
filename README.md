@@ -27,7 +27,7 @@ go install golang.org/x/mobile/cmd/gomobile@latest
 gomobile init
 mkdir -p ios/Frameworks
 cd libs/yggdrasil-go
-gomobile bind -target ios -o ../../ios/Frameworks/Yggdrasil.framework ./contrib/mobile
+gomobile bind -target ios -o ../../ios/Frameworks/Yggdrasil.xcframework ./contrib/mobile
 cd ../..
 xcodegen generate --spec ios/project.yml --project ios/Yggdrasil.xcodeproj
 xcodebuild -project ios/Yggdrasil.xcodeproj -scheme Yggdrasil -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO build

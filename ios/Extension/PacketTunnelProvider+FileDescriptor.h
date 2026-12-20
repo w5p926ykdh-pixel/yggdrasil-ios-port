@@ -2,6 +2,7 @@
 #define PacketTunnelProvider_FileDescriptor_h
 
 #include <stdint.h>
+#include <sys/types.h>
 #include <sys/socket.h>
 
 #define CTLIOCGINFO 0xc0644e03UL

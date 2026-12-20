@@ -22,6 +22,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.cino.yggdrasil
         PRODUCT_NAME: Yggdrasil
+        PRODUCT_MODULE_NAME: YggdrasilApp
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: Yggdrasil
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities

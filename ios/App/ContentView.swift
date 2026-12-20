@@ -141,7 +141,11 @@ struct ContentView: View {
             return
         }
 
-        let generatedConfig = MobileGenerateConfigJSON()
+        guard let generatedConfig = MobileGenerateConfigJSON() else {
+            isBusy = false
+            errorText = "Yggdrasil could not generate its default configuration."
+            return
+        }
         var config = ((try? JSONSerialization.jsonObject(with: generatedConfig)) as? [String: Any]) ?? [:]
         config["IfName"] = "dummy"
         config["Listen"] = [String]()

@@ -33,7 +33,7 @@ jobs:
           mkdir -p ios/Frameworks
           cd libs/yggdrasil-go
           go get -tool golang.org/x/mobile/cmd/gobind
-          gomobile bind -target ios -o ../../ios/Frameworks/Yggdrasil.framework ./contrib/mobile
+          gomobile bind -target ios -o ../../ios/Frameworks/Yggdrasil.xcframework ./contrib/mobile
 
       - name: Generate Xcode project
         run: xcodegen generate --spec ios/project.yml --project ios/Yggdrasil.xcodeproj

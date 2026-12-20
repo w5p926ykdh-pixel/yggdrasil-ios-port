@@ -1,0 +1,65 @@
+name: Build iOS IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - ios-port
+
+jobs:
+  build-ios:
+    runs-on: macos-15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.26.x"
+
+      - name: Install build tools
+        run: |
+          brew install xcodegen
+          go install golang.org/x/mobile/cmd/gomobile@latest
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+          gomobile init
+
+      - name: Build Yggdrasil iOS framework
+        run: |
+          mkdir -p ios/Frameworks
+          cd libs/yggdrasil-go
+          gomobile bind -target ios -o ../../ios/Frameworks/Yggdrasil.framework ./contrib/mobile
+
+      - name: Generate Xcode project
+        run: xcodegen generate --spec ios/project.yml --project ios/Yggdrasil.xcodeproj
+
+      - name: Build unsigned iOS app
+        run: |
+          xcodebuild \
+            -project ios/Yggdrasil.xcodeproj \
+            -scheme Yggdrasil \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Package unsigned IPA
+        run: |
+          APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/Yggdrasil.app"
+          test -d "$APP_PATH"
+          mkdir -p build/ipa/Payload
+          cp -R "$APP_PATH" build/ipa/Payload/
+          cd build/ipa
+          zip -qr ../Yggdrasil-unsigned.ipa Payload
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Yggdrasil-unsigned-IPA
+          path: build/Yggdrasil-unsigned.ipa
+          if-no-files-found: error

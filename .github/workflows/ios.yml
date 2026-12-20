@@ -42,7 +42,7 @@ jobs:
         run: |
           xcodebuild \
             -project ios/Yggdrasil.xcodeproj \
-            -scheme Yggdrasil \
+            -scheme YggdrasilApp \
             -configuration Release \
             -sdk iphoneos \
             -derivedDataPath build/DerivedData \

@@ -16,7 +16,7 @@ targets:
     dependencies:
       - target: YggdrasilExtension
         embed: true
-      - framework: Frameworks/Yggdrasil.framework
+      - framework: Frameworks/Yggdrasil.xcframework
         embed: true
     settings:
       base:
@@ -34,7 +34,7 @@ targets:
     sources:
       - path: Extension
     dependencies:
-      - framework: Frameworks/Yggdrasil.framework
+      - framework: Frameworks/Yggdrasil.xcframework
         embed: true
     settings:
       base:

@@ -141,11 +141,22 @@ struct ContentView: View {
             return
         }
 
-        var config = (try? JSONSerialization.jsonObject(with: MobileGenerateConfigJSON())) as? [String: Any] ?? [:]
+        let generatedConfig = MobileGenerateConfigJSON()
+        var config = ((try? JSONSerialization.jsonObject(with: generatedConfig)) as? [String: Any]) ?? [:]
+        config["IfName"] = "dummy"
+        config["Listen"] = [String]()
+        config["AdminListen"] = "none"
         config["Peers"] = peers
             .split(whereSeparator: \.isNewline)
-            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .map { String($0).trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
+        if (config["MulticastInterfaces"] as? [[String: Any]] ?? []).isEmpty {
+            config["MulticastInterfaces"] = [[
+                "Regex": "en.*",
+                "Beacon": true,
+                "Listen": true
+            ]]
+        }
         guard JSONSerialization.isValidJSONObject(config),
               let data = try? JSONSerialization.data(withJSONObject: config) else {
             isBusy = false
@@ -205,7 +216,14 @@ struct ContentView: View {
         case .invalid: statusText = "VPN configuration is invalid"
         @unknown default: statusText = "Unknown VPN state"
         }
-        if status == .disconnected || status == .invalid {
+        if status == .connected, let session = manager.connection as? NETunnelProviderSession {
+            try? session.sendProviderMessage(Data("address".utf8)) { response in
+                guard let response, let address = String(data: response, encoding: .utf8) else { return }
+                DispatchQueue.main.async {
+                    nodeAddress = address
+                }
+            }
+        } else if status == .disconnected || status == .invalid {
             nodeAddress = "Not connected"
         }
     }
